@@ -12,10 +12,12 @@ __pycache__/
 # Ignore local IDE settings (VS Code)
 .vscode/
 
-# Ignore local output images
+# Ignore local output images/labels/etc
 *.png
 *.jpg
 *.json
+*.txt
+*.yaml
 
 # Ignore local YOLO models
 *.pt
