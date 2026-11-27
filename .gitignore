@@ -3,7 +3,7 @@ venv/
 .venv/
 env/
 
-# Ignore Python caching bytecode (speeds up execution locally, useless on GitHub)
+# Ignore Python caching bytecode
 __pycache__/
 *.pyc
 *.pyo
@@ -12,7 +12,9 @@ __pycache__/
 # Ignore local IDE settings (VS Code)
 .vscode/
 
-# Ignore your project's local output images so you don't upload random test panoramas
+# Ignore local output images
 *.png
 *.jpg
-# unstitchedImages/
+
+# Ignore local YOLO models
+*.pt
