@@ -97,3 +97,5 @@ def ShowImages(imageid: list):
 
 def main():
     ShowImages(GetImageIds())
+
+main()

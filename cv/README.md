@@ -10,7 +10,6 @@ Every command below is ran assuming that you are in the **root folder** (SMART_P
 ├── 📁 cv
 │   ├── 📁 dataset
 ```
-$\vdots$
 
 ### 1. Get the Dataset
 
@@ -34,5 +33,7 @@ You NEED to run this file AT LEAST ONCE before moving on!
 ```bash
 python ./cv/split_dataset.py
 ```
+
+### 4. Get the Model
 
 WIP ⏳
