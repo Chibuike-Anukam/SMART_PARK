@@ -96,4 +96,4 @@ python -m pip install -r requirements.txt
 
 ### 5. Go to Computer Vision (CV) Setup
 
-[Computer Vision (CV)](https://github.com/Chibuike-Anukam/SMART_PARK/blob/david-main/cv/README.md)
+[Computer Vision (CV)](https://github.com/Chibuike-Anukam/SMART_PARK/blob/david-main/src/cv/README.md)
