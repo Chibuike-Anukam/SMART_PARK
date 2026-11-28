@@ -48,12 +48,20 @@ Run the command below
 python -m src.cv.people.view
 ```
 
-### 4. Train the Dataset
+### 4. Train the Model
 
 Run the command below
 
 ```bash
 python -m src.cv.people.train
+```
+
+### 5. Test the Model
+
+Run the command below
+
+```bash
+python -m src.cv.people.test
 ```
 
 ---
