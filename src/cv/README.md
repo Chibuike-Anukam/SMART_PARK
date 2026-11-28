@@ -56,12 +56,20 @@ Run the command below
 python -m src.cv.people.train
 ```
 
-### 5. Test the Model
+### 5. Test the Trained Model
 
 Run the command below
 
 ```bash
 python -m src.cv.people.test
+```
+
+### 6. Detect people top-down using your Camera
+
+Run the command below
+
+```bash
+python -m src.cv.people.detect
 ```
 
 ---

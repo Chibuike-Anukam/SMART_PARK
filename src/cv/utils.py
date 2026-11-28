@@ -13,6 +13,7 @@ import matplotlib.patches as patches
 import numpy as np
 import pandas as pd
 
+import cv2 as cv
 from ultralytics import YOLO
 
 __all__ = [
@@ -27,5 +28,6 @@ __all__ = [
     "patches",
     "np",
     "pd",
+    "cv",
     "YOLO",
 ]

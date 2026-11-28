@@ -4,8 +4,14 @@ RANDOM_SEED = 314159265
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-CARS_DATASET_PATH = PROJECT_ROOT / "src/cv/cars"
-PEOPLE_DATASET_PATH = PROJECT_ROOT / "src/cv/people"
+SRC_PATH = PROJECT_ROOT / "src"
+
+BACKEND_PATH = SRC_PATH / "backend"
+CV_PATH = SRC_PATH / "cv"
+NOTEBOOKS_PATH = SRC_PATH / "notebooks"
+
+CARS_DATASET_PATH = CV_PATH / "cars"
+PEOPLE_DATASET_PATH = CV_PATH / "people"
 
 # view_cars_dataset & split_cars_dataset.py
 ALLOWED_IMAGE_EXTS = [".jpg", ".png"]

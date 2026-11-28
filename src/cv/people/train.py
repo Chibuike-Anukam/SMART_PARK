@@ -1,11 +1,11 @@
 from src.cv.utils import *
-from src.cv.constants import PEOPLE_DATASET_PATH
+from src.cv.constants import PEOPLE_DATASET_PATH, CV_PATH
 
 from ultralytics import settings
 
 settings.update({"datasets_dir": str(PEOPLE_DATASET_PATH.resolve())})
 
-model = YOLO("yolo26n.pt")
+model = YOLO(CV_PATH / "yolo26n.pt")
 
 # Start training
 model.train(
