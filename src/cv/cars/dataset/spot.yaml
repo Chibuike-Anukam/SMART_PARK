@@ -1,0 +1,5 @@
+train: cv\dataset\images\train
+val: cv\dataset\images\val
+nc: 1
+names:
+0: spot

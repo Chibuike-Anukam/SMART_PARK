@@ -1,5 +1,5 @@
-from utils import *
-from constants import DATASET_PATH
+from src.cv.utils import *
+from src.cv.constants import DATASET_PATH
 
 AMOUNT = 5
 
@@ -97,5 +97,6 @@ def ShowImages(imageid: list):
 
 def main():
     ShowImages(GetImageIds())
+
 
 main()

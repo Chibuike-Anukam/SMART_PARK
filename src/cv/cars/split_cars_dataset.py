@@ -1,18 +1,18 @@
-from utils import *
-from constants import RANDOM_SEED, DATASET_PATH
+from src.cv.utils import *
+from src.cv.constants import (
+    RANDOM_SEED,
+    DATASET_PATH,
+    ALLOWED_IMAGE_EXTS,
+    ALLOWED_LABEL_EXTS,
+)
 
 random.seed(RANDOM_SEED)
 
 DEBUGGING = False
 VERBOSE = True
 
-ALLOWED_IMAGE_EXTS = [".jpg", ".png"]
-ALLOWED_LABEL_EXTS = [".json", ".yaml"]
-
 input_image_dir = DATASET_PATH / "images"
 input_label_dir = DATASET_PATH / "labels"
-
-TRAINING_SIZE = 0.7
 
 
 def CreateTrainAndValFolders():
