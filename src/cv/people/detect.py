@@ -1,11 +1,13 @@
 from src.cv.utils import *
 from src.cv.constants import PEOPLE_DATASET_PATH, CV_PATH
 
-# model = YOLO(CV_PATH / "yolo26n.pt") # Default
+# Default
+# model = YOLO(CV_PATH / "yolo26n.pt")
 
-model = YOLO(PEOPLE_DATASET_PATH / "runs/detect/train/weights/best.pt")  # Trained
+# Trained
+model = YOLO(PEOPLE_DATASET_PATH / "runs/detect/train/weights/best.pt")
 
-cap = cv.VideoCapture(0)
+cap = cv.VideoCapture(1)  # 0 = Built in Camera, 1 = External Camera
 
 if not cap.isOpened():
     raise RuntimeError("Could not open camera")
