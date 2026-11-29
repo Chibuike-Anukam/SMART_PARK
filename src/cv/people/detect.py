@@ -7,7 +7,7 @@ from src.cv.constants import PEOPLE_DATASET_PATH, CV_PATH
 # Trained
 model = YOLO(PEOPLE_DATASET_PATH / "runs/detect/train/weights/best.pt")
 
-cap = cv.VideoCapture(1)  # 0 = Built in Camera, 1 = External Camera
+cap = cv.VideoCapture(0)  # 0 = Built in Camera, 1 = External Camera
 
 if not cap.isOpened():
     raise RuntimeError("Could not open camera")
@@ -18,7 +18,15 @@ while True:
         print("Failed to grab frame")
         break
 
-    results = model(frame, conf=0.5, verbose=False)
+    # Default tracker="bytetrack.yaml"
+    # Better tracker="botsort.yaml"
+    results = model.track(
+        frame,
+        conf=0.25,
+        persist=True,
+        tracker=PEOPLE_DATASET_PATH / "botsort.yaml",
+        verbose=False,
+    )
 
     annotated_frame = results[0].plot()
 
