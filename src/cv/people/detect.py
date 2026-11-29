@@ -1,40 +1,53 @@
 from src.cv.utils import *
 from src.cv.constants import PEOPLE_DATASET_PATH, CV_PATH
 
-# Default
-# model = YOLO(CV_PATH / "yolo26n.pt")
 
-# Trained
-model = YOLO(PEOPLE_DATASET_PATH / "runs/detect/train/weights/best.pt")
+def detect(video_path: Path = None):
+    # Default
+    # model = YOLO(CV_PATH / "yolo26n.pt")
 
-cap = cv.VideoCapture(0)  # 0 = Built in Camera, 1 = External Camera
+    # Trained
+    model = YOLO(PEOPLE_DATASET_PATH / "runs/detect/train/weights/best.pt")
 
-if not cap.isOpened():
-    raise RuntimeError("Could not open camera")
+    if video_path and video_path.exists():
+        cap = cv.VideoCapture(video_path)
+    else:
+        cap = cv.VideoCapture(0)  # 0 = Built-in Camera, 1 = External Camera
 
-while True:
-    ret, frame = cap.read()
-    if not ret:
-        print("Failed to grab frame")
-        break
+    if not cap.isOpened():
+        raise RuntimeError("Could not open camera")
 
-    # Default tracker="bytetrack.yaml"
-    # Better tracker="botsort.yaml"
-    results = model.track(
-        frame,
-        conf=0.25,
-        persist=True,
-        tracker=PEOPLE_DATASET_PATH / "botsort.yaml",
-        verbose=False,
-    )
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            print("Failed to grab frame")
+            break
 
-    annotated_frame = results[0].plot()
+        # Default tracker="bytetrack.yaml"
+        # Better tracker="botsort.yaml"
+        results = model.track(
+            frame,
+            conf=0.25,
+            persist=True,
+            tracker=PEOPLE_DATASET_PATH / "botsort.yaml",
+            verbose=False,
+        )
 
-    cv.imshow(f"Camera Feed - FPS: {cap.get(cv.CAP_PROP_FPS)}", annotated_frame)
+        annotated_frame = results[0].plot()
 
-    # Press 'q' to quit
-    if cv.waitKey(1) & 0xFF == ord("q"):
-        break
+        cv.imshow(f"Camera Feed - FPS: {cap.get(cv.CAP_PROP_FPS)}", annotated_frame)
 
-cap.release()
-cv.destroyAllWindows()
+        # Press 'q' to quit
+        if cv.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    cap.release()
+    cv.destroyAllWindows()
+
+
+def main():
+    # detect(PEOPLE_DATASET_PATH / "video_test.mp4")
+    detect()
+
+
+main()
