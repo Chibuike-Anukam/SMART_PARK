@@ -17,6 +17,8 @@ def detect(video_path: Path = None):
     if not cap.isOpened():
         raise RuntimeError("Could not open camera")
 
+    cap_fps = cap.get(cv.CAP_PROP_FPS)
+
     while True:
         ret, frame = cap.read()
         if not ret:
@@ -35,7 +37,7 @@ def detect(video_path: Path = None):
 
         annotated_frame = results[0].plot()
 
-        cv.imshow(f"Camera Feed - FPS: {cap.get(cv.CAP_PROP_FPS)}", annotated_frame)
+        cv.imshow(f"People Detect - FPS: {cap_fps}", annotated_frame)
 
         # Press 'q' to quit
         if cv.waitKey(1) & 0xFF == ord("q"):
