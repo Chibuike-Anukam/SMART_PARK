@@ -2,20 +2,21 @@ from src.cv.utils import *
 from src.cv.constants import CARS_DATASET_PATH
 
 VERBOSE = False
+CONF_THRESHOLD = 0.25
 
 
-def predict():
-    model = YOLO(CARS_DATASET_PATH / "runs/detect/train/weights/best.pt")
-
-    output_base_dir = CARS_DATASET_PATH / "runs/detect"
-    save_dir = output_base_dir / "predict"
+def predict(verbose: bool = VERBOSE) -> Path:
+    weights_path = CARS_DATASET_PATH / "runs/detect/train/weights/best.pt"
+    source_dir = CARS_DATASET_PATH / "data/processed/images/test"
+    save_dir = CARS_DATASET_PATH / "runs/detect/predict"
     save_dir.mkdir(parents=True, exist_ok=True)
 
+    model = YOLO(weights_path)
     results = model.predict(
-        source=CARS_DATASET_PATH / "data/processed/images/test",
-        conf=0.25,  # Filter out low-confidence detections
-        save=False,  # Don't automatically save annotated result images
-        verbose=VERBOSE,  # Print or Don't Print per-image output
+        source=source_dir,
+        conf=CONF_THRESHOLD,
+        save=False,
+        verbose=False,
     )
 
     for idx, result in enumerate(results):
@@ -23,24 +24,19 @@ def predict():
         out_file = save_dir / source_path.name
         result.save(filename=str(out_file))
 
-        if VERBOSE:
-            for result in results:
-                boxes = result.boxes
-                for box in boxes:
-                    # Get coordinates in xmin, ymin, xmax, ymax format
-                    xyxy = box.xyxy[0].tolist()
-                    conf = box.conf[0].item()  # Confidence score
-                    cls = box.cls[0].item()  # Class ID
+        if verbose and result.boxes is not None:
+            for box in result.boxes:
+                xyxy = [round(v, 1) for v in box.xyxy[0].tolist()]
+                conf = box.conf[0].item()
+                cls_id = int(box.cls[0].item())
+                cls_name = result.names.get(cls_id, cls_id)
+                print(f"[{source_path.name}] {cls_name} ({conf:.2f}) at {xyxy}")
 
-                    print(f"Detected class {cls} with {conf:.2f} confidence at {xyxy}")
-            print("\n")
+    if verbose:
+        print(f"Saved {len(results)} annotated images to: {save_dir}")
 
-    if VERBOSE:
-        print(f"Model predictions saved to: {save_dir}")
+    return save_dir
 
 
-def main():
+if __name__ == "__main__":
     predict()
-
-
-main()
