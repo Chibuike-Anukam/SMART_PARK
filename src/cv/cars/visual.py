@@ -7,7 +7,7 @@ dest_label_dir: Path = CARS_DATASET_PATH / "data/processed/labels"
 
 VERBOSE = True
 
-AMOUNT = 2
+AMOUNT = 20
 
 
 def read_yolo_labels(label_path: Path | str) -> list[list[float]]:
@@ -48,7 +48,10 @@ def plot_yolo_boxes(image_path: Path | str, label_path: Path | str):
         y_min = pixel_y_c - (pixel_h / 2)
 
         # Create and add the rectangle patch
-        edge_color = "y"
+        if class_id == 0:
+            edge_color = "g"
+        else:
+            edge_color = "r"
 
         rect = patches.Rectangle(
             (x_min, y_min),
