@@ -66,7 +66,6 @@ def detect(video_path: Path = None):
 
     # Trained
     model = YOLO(CARS_DATASET_PATH / "runs/detect/train/weights/best.pt")
-    print(model.names)
 
     if video_path and video_path.exists():
         cap = cv.VideoCapture(video_path)

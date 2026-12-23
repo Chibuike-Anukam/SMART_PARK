@@ -15,6 +15,7 @@ def train():
         epochs=50,  # Number of training epochs
         imgsz=640,  # Input image size
         batch=16,  # Batch size (adjust based on GPU memory)
+        freeze=10,
         device="cpu",  # GPU device: use "cuda" for Win & "mps" for Mac
         project=str(PEOPLE_DATASET_PATH / "runs/detect"),
         name="train",
