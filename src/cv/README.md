@@ -45,7 +45,7 @@ python -m src.cv.people.prep
 Run the command below
 
 ```bash
-python -m src.cv.people.view
+python -m src.cv.people.visual
 ```
 
 ### 4. Train the Model
@@ -74,35 +74,57 @@ python -m src.cv.people.detect
 
 ---
 
-## Cars Folder (WIP)
+## Cars Folder
 
 ### 1. Get the Dataset
 
-Download the Dataset from [Kaggle](https://www.kaggle.com/datasets/loveffc/parking-space-detection-based-on-top-view) (subject to change)
+We took frames from a couple YouTube videos of top-down time-elapsed videos of cars entering and leaving a parking lot and used them to train the model
 
-1. Click the `Download` button
-2. In the popup click `Download dataset as zip (28 MB)`
-3. Extract the zip and DELETE the `dataset` folder in this repository and REPLACE it with the EXTRACTED FOLDER you just downloaded.
-4. MAKE SURE TO RENAME IT TO `dataset`!!!
+Here are the links to those videos (**download each** and **save** them to a folder called `media` in `src/cv/cars/media`):
 
-### 2. View the Dataset
+- [footage1.mp4](https://www.youtube.com/watch?v=xufmZlIV2I8)
+- [footage2.mp4](https://www.youtube.com/watch?v=wULyYq8jwjo)
+- [footage3.mp4](https://www.youtube.com/watch?v=Pv8N1PamwPQ)
+- [footage4.mp4](https://www.youtube.com/watch?v=FO8IF1Swcv4)
+
+### 2. Prepare the Dataset for Model Training
+
+Run the commands below
+
+```bash
+python -m src.cv.cars.prep
+python -m src.cv.cars.curate_dataset
+python -m src.cv.cars.convert_json_to_txt.py
+```
+
+### 3. View the Dataset
 
 Run the command below
 
 ```bash
-python -m src.cv.cars.view_dataset
+python -m src.cv.cars.visual
 ```
 
-### 3. Split the Dataset
-
-You NEED to run this file AT LEAST ONCE before moving on!
+### 4. Train the Model
 
 Run the command below
 
 ```bash
-python src.cv.cars.split_dataset
+python -m src.cv.cars.train
 ```
 
-### 4. Get the Model
+### 5. Test the Trained Model
 
-WIP ⏳
+Run the command below
+
+```bash
+python -m src.cv.cars.test
+```
+
+### 6. Detect empty and occupied spots using the videos
+
+Run the command below
+
+```bash
+python -m src.cv.cars.detect
+```
