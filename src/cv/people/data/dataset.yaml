@@ -1,0 +1,14 @@
+path: ./data/processed
+train: images/train
+val: images/val
+test: images/test
+
+nc: 1
+names: ['0']
+
+roboflow:
+  workspace: artan-sadiku
+  project: top-down-people-mmue8
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/artan-sadiku/top-down-people-mmue8/dataset/2
