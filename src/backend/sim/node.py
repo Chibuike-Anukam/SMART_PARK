@@ -30,28 +30,36 @@ class Node:
 
         self.DEBUGGING = False
 
-    def is_touching_mouse(self, mx: int, my: int):
+    def is_touching_mouse(self, mx: int, my: int, ox: float, oy: float):
         return (
-            mx > self.x - self.r
-            and mx < self.x + self.r
-            and my > self.y - self.r
-            and my < self.y + self.r
+            mx > self.x - self.r + ox
+            and mx < self.x + self.r + ox
+            and my > self.y - self.r + oy
+            and my < self.y + self.r + oy
         )
 
     def update(self):
         pass
 
-    def draw(self, screen: pg.Surface):
+    def draw(self, screen: pg.Surface, ox: float, oy: float):
         if self.state:
-            pg.draw.circle(screen, "white", self.center, self.r + 10, 2)
+            pg.draw.circle(
+                screen,
+                "white",
+                (self.center[0] + ox, self.center[1] + oy),
+                self.r + 10,
+                2,
+            )
 
-        pg.draw.circle(screen, "purple", self.center, self.r)
+        pg.draw.circle(
+            screen, "purple", (self.center[0] + ox, self.center[1] + oy), self.r
+        )
 
         if self.DEBUGGING:
             center_text_surface = font.render(f"{self.id}", True, "yellow")
             center_text_rect = (
-                self.center[0] - (center_text_surface.width / 2),
-                self.center[1] - (center_text_surface.height / 2),
+                self.center[0] - (center_text_surface.width / 2) + ox,
+                self.center[1] - (center_text_surface.height / 2) + oy,
             )
 
             screen.blit(center_text_surface, center_text_rect)

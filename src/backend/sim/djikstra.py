@@ -11,7 +11,7 @@ def djikstra(starting_node_id: int, nodes: dict[int, Node]):
     # Node ID: [Shortest Distance, Previous Node ID]
     table: dict[int, list[float | int]] = {}
 
-    for id, node in unvisted_nodes.items():
+    for id in unvisted_nodes.keys():
         table[id] = [math.inf, -1]  # -1 = nill
 
     table[starting_node_id][0] = 0

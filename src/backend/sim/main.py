@@ -2,6 +2,7 @@ import pygame as pg
 import pywinstyles
 import sys
 
+from src.backend.sim.camera import Camera
 from src.backend.sim.spot import Spot
 from src.backend.sim.node import Node
 from src.backend.sim.djikstra import djikstra
@@ -31,6 +32,8 @@ class Simulation:
         self.FPS = 60
 
         self.running = True
+
+        self.cam = Camera(0, 0, 10)
 
         self.setup_parking_lot()
         self.setup_graph()
@@ -115,6 +118,7 @@ class Simulation:
     def setup_graph(self):
         self.nodes: dict[int, Node] = {}
 
+        # parse the hard-coded nodes info
         with open("src/backend/sim/nodes.txt", mode="r", encoding="utf-8") as f:
             lines = f.readlines()
             for line in lines:
@@ -139,17 +143,25 @@ class Simulation:
                 )
                 self.nodes[id].n[nid] = round(dis, 2)
 
-    def draw_shortest_path(self, screen: pg.Surface):
+    def draw_shortest_path(self, screen: pg.Surface, ox: float, oy: float):
         for i in range(len(self.shortest_path) - 1):
             pg.draw.line(
                 screen,
                 "orange",
-                self.nodes[self.shortest_path[i]].center,
-                self.nodes[self.shortest_path[i + 1]].center,
+                (
+                    self.nodes[self.shortest_path[i]].center[0] + ox,
+                    self.nodes[self.shortest_path[i]].center[1] + oy,
+                ),
+                (
+                    self.nodes[self.shortest_path[i + 1]].center[0] + ox,
+                    self.nodes[self.shortest_path[i + 1]].center[1] + oy,
+                ),
                 2,
             )
 
     def update(self):
+        self.cam.update()
+
         self.mx, self.my = pg.mouse.get_pos()
 
         for spot in self.lot:
@@ -167,21 +179,34 @@ class Simulation:
         screen.fill("black")
 
         for spot in self.lot:
-            spot.draw(screen)
+            spot.draw(screen, self.cam.ox, self.cam.oy)
 
         for node in self.nodes.values():
-            if node.is_touching_mouse(*pg.mouse.get_pos()):
+            mx, my = pg.mouse.get_pos()
+            if node.is_touching_mouse(mx, my, self.cam.ox, self.cam.oy):
                 pg.mouse.set_cursor(pg.SYSTEM_CURSOR_HAND)
                 break
             else:
-                pg.mouse.set_cursor(pg.SYSTEM_CURSOR_ARROW)
+                if pg.mouse.get_pressed()[0]:
+                    pg.mouse.set_cursor(pg.SYSTEM_CURSOR_CROSSHAIR)
+                else:
+                    pg.mouse.set_cursor(pg.SYSTEM_CURSOR_ARROW)
 
         for node in self.nodes.values():
-            node.draw(screen)
+            node.draw(screen, self.cam.ox, self.cam.oy)
 
             for nid in node.n:
                 if self.DEBUGGING:
-                    pg.draw.line(screen, "cyan", node.center, self.nodes[nid].center, 2)
+                    pg.draw.line(
+                        screen,
+                        "cyan",
+                        (node.center[0] + self.cam.ox, node.center[1] + self.cam.oy),
+                        (
+                            self.nodes[nid].center[0] + self.cam.ox,
+                            self.nodes[nid].center[1] + self.cam.oy,
+                        ),
+                        2,
+                    )
 
                     dis_text_surface = font.render(f"{node.n[nid]:.1f}", True, "yellow")
                     dis_text_rect = (
@@ -193,7 +218,7 @@ class Simulation:
 
                     screen.blit(dis_text_surface, dis_text_rect)
 
-        self.draw_shortest_path(screen)
+        self.draw_shortest_path(screen, self.cam.ox, self.cam.oy)
 
         pg.display.flip()
 
@@ -209,7 +234,7 @@ class Simulation:
                     if event.button == pg.BUTTON_LEFT:
                         mx, my = pg.mouse.get_pos()
                         for id, node in self.nodes.items():
-                            if node.is_touching_mouse(mx, my):
+                            if node.is_touching_mouse(mx, my, self.cam.ox, self.cam.oy):
                                 self.starting_node_id = id
 
             self.update()

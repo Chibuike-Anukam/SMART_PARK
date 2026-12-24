@@ -22,6 +22,8 @@ class Spot:
 
         self.center: list[float] = [x + (w / 2), y + (h / 2)]
 
+        self.DEBUGGING = False
+
         r = random.randint(0, 1)
         self.state = r
 
@@ -41,7 +43,8 @@ class Spot:
         else:
             self.c = "red"
 
-    def draw(self, screen: pg.Surface):
-        pg.draw.rect(screen, self.c, (self.x, self.y, self.w, self.h), 2)
+    def draw(self, screen: pg.Surface, ox: float, oy: float):
+        pg.draw.rect(screen, self.c, (self.x + ox, self.y + oy, self.w, self.h), 2)
 
-        # pg.draw.circle(screen, "white", self.center, 10)
+        if self.DEBUGGING:
+            pg.draw.circle(screen, "white", self.center, 10)
