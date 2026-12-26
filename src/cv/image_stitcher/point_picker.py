@@ -2,7 +2,8 @@
 
 Automatic:  python -m src.cv.image_stitcher.point_picker
 Manual:     python -m src.cv.image_stitcher.point_picker --manual
-Pick files: add names, e.g. ... point_picker a.png b.png c.png
+Pick files: add names, e.g. ... point_picker 1.png 2.png 3.png
+De-fished:  python -m src.cv.image_stitcher.point_picker --defished
 """
 
 from itertools import combinations
@@ -10,8 +11,8 @@ from itertools import combinations
 from src.cv.utils import *
 from src.cv.image_stitcher.stitcher import estimate_shift
 
-IMAGE_PATH = Path("src/cv/image_stitcher/photos")
-OUTPUT_PATH = IMAGE_PATH / "points.json"
+ROOT = Path("src/cv/image_stitcher")
+OUTPUT_PATH = ROOT / "points.json"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 IGNORE = {
     "og",
@@ -22,6 +23,11 @@ IGNORE = {
 DISPLAY_SCALE = 0.4
 MIN_MATCHES = 10  # agreeing matches needed to treat two images as overlapping
 MAX_SAVED = 50
+
+
+def natural_key(path: Path) -> list:
+    """Sort 2.png before 10.png."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", path.name.lower())]
 
 
 def auto_points(features_a, features_b) -> tuple[list, list]:
@@ -85,15 +91,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("images", nargs="*", help="file names inside the image folder")
     parser.add_argument("--manual", action="store_true", help="click points yourself")
+    parser.add_argument(
+        "--defished", action="store_true", help="read defished/ instead of photos/"
+    )
     args = parser.parse_args()
 
+    folder = "defished" if args.defished else "photos"
+    image_path = ROOT / folder
+    if not image_path.is_dir():
+        raise SystemExit(f"Folder not found: {image_path}")
+
     if args.images:
-        paths = [IMAGE_PATH / name for name in args.images]
+        paths = [image_path / name for name in args.images]
     else:
         paths = sorted(
-            p
-            for p in IMAGE_PATH.iterdir()
-            if p.suffix.lower() in EXTENSIONS and p.stem.lower() not in IGNORE
+            (
+                p
+                for p in image_path.iterdir()
+                if p.suffix.lower() in EXTENSIONS and p.stem.lower() not in IGNORE
+            ),
+            key=natural_key,
         )
     if len(paths) < 2:
         raise SystemExit(f"Need at least 2 images, found {len(paths)}")
@@ -106,7 +123,7 @@ def main() -> None:
 
     pairs = []
     if args.manual:
-        # Neighbouring images in the order given (or alphabetical)
+        # Neighbouring images in the order given (or sorted by name)
         for a, b in zip(paths, paths[1:]):
             pts_a = click_points(a, f"Click features also visible in {b.name}.")
             pts_b = click_points(b, f"Click the SAME {len(pts_a)} features, in order.")
@@ -142,7 +159,7 @@ def main() -> None:
     if not pairs:
         raise SystemExit("No overlap found. Try --manual.")
 
-    data = {"images": list(images), "pairs": pairs}
+    data = {"folder": folder, "images": list(images), "pairs": pairs}
     OUTPUT_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"Saved points to {OUTPUT_PATH}")
 

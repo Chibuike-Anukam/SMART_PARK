@@ -115,6 +115,8 @@ def main() -> None:
 
     paths = list_images(INPUT_DIR)
     OUTPUT_DIR.mkdir(exist_ok=True)
+    if len({p.stem.lower() for p in paths}) < len(paths):
+        raise SystemExit("Two photos share a name (e.g. a.jpg and a.png): rename one")
     for path in paths:
         img = cv.imread(str(path))
         K, D = camera_for(img.shape[1], img.shape[0], args.fov)

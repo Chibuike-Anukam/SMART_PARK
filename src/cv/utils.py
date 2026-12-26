@@ -1,4 +1,5 @@
 import os
+import re
 import glob
 import json
 import random
@@ -19,6 +20,7 @@ from ultralytics import YOLO
 
 __all__ = [
     "os",
+    "re",
     "glob",
     "json",
     "random",

@@ -2,9 +2,9 @@
 
 from src.cv.utils import *
 
-IMAGE_PATH = Path("src/cv/image_stitcher")
-POINTS_PATH = IMAGE_PATH / "photos/points.json"
-OUTPUT_PATH = IMAGE_PATH / "photos/stitched.png"
+ROOT = Path("src/cv/image_stitcher")
+POINTS_PATH = ROOT / "points.json"
+OUTPUT_PATH = ROOT / "output/stitched.png"
 
 
 def estimate_shift(pts_a, pts_b, tolerance: float = 3.0):
@@ -94,13 +94,15 @@ def main() -> None:
     args = parser.parse_args()
 
     data = json.loads(POINTS_PATH.read_text(encoding="utf-8"))
+    image_path = ROOT / data.get("folder", "photos")
     images = {}
     for name in data["images"]:
-        images[name] = cv.imread(str(IMAGE_PATH / "photos" / name))
+        images[name] = cv.imread(str(image_path / name))
         if images[name] is None:
-            raise FileNotFoundError(f"Could not load image: {IMAGE_PATH / name}")
+            raise FileNotFoundError(f"Could not load image: {image_path / name}")
 
     result = stitch(images, find_positions(data["images"], images, data["pairs"]))
+    OUTPUT_PATH.parent.mkdir(exist_ok=True)
     cv.imwrite(str(OUTPUT_PATH), result)
     print(f"Saved {OUTPUT_PATH}")
 

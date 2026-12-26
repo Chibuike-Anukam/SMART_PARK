@@ -14,25 +14,25 @@ Stitches overlapping images into one with Python and OpenCV.
 
 - Python 3.10+
 - `pip install numpy opencv-python` (OpenCV 4.4 or newer; tested on 5.0)
-- `src/cv/utils`, which provides `cv`, `np`, `json` and `Path`
+- `src/cv/utils`, which provides `cv`, `np`, `json`, `Path` and `argparse`
 
 Run all commands from the repository root. Folders and files named below are inside `src/cv/image_stitcher/`.
 
 ## Shift-only stitching
 
-Put two or more overlapping images in this folder, then run:
+Put two or more overlapping images in `photos/` (any names), then run:
 
 ```bash
 python -m src.cv.image_stitcher.point_picker
 python -m src.cv.image_stitcher.stitcher
 ```
 
-`point_picker` matches SIFT features and writes `points.json`. `stitcher` slides the images into place without rotating, scaling or warping them, and writes `stitched.png`.
+`point_picker` matches SIFT features and writes `points.json`. `stitcher` slides the images into place without rotating, scaling or warping them, and writes `output/stitched.png`. Every image must overlap at least one other, so that they all connect.
 
-By default, every image directly in this folder is used, except `og`, `stitched` and `full_stitched`. To choose specific files, give their paths relative to this folder:
+By default, every image in `photos/` is used, except ones named `og`, `stitched` or `full_stitched`. To choose specific files, give their names:
 
 ```bash
-python -m src.cv.image_stitcher.point_picker left.png right.png
+python -m src.cv.image_stitcher.point_picker 1.png 2.png 3.png
 ```
 
 If automatic matching fails, pick points yourself:
@@ -41,23 +41,24 @@ If automatic matching fails, pick points yourself:
 python -m src.cv.image_stitcher.point_picker --manual
 ```
 
-Click features in the first image and press `Q`, then click the same features in the same order in the second and press `Q`. With more than two images, this repeats for each neighbouring pair, in the order given (alphabetical by default).
+Images are handled in neighbouring pairs, in the order given (sorted by name by default), so number them in overlap order. For each pair, click features in the first image and press `Q`, then click the same features in the same order in the second and press `Q`.
 
 Add `--no-show` to `stitcher` to skip the preview window.
 
 ## Panorama stitching
 
-Put the photos in `defished/`, or choose another folder with `--dir`:
+Put the photos in `photos/`, then run:
 
 ```bash
-python -m src.cv.image_stitcher.full_stitcher --dir photos
+python -m src.cv.image_stitcher.full_stitcher
 ```
 
-This uses OpenCV's `Stitcher`, so it does not need `points.json`. The result is saved as `full_stitched.png`.
+This uses OpenCV's `Stitcher`, so it does not need `points.json`. The result is saved as `output/full_stitched.png`.
 
 | Option | Effect |
 | --- | --- |
-| `--dir NAME` | Input folder (default: `defished`) |
+| `--dir NAME` | Input folder (default: `photos`) |
+| `--defished` | Use `defished/` |
 | `--no-crop` | Keep the black borders left by warping |
 | `--no-show` | Skip the preview window |
 
@@ -83,12 +84,33 @@ Put your photos in `photos/` and run:
 python -m src.cv.image_stitcher.de-fisher
 ```
 
-Corrected PNG files are saved to `defished/`. They must have the same aspect ratio and orientation as the calibration photos.
+Corrected PNG files are saved to `defished/`. When using a calibration file, the photos must have the same aspect ratio and orientation as the calibration photos.
+
+Then stitch the corrected images, using whichever pipeline fits:
+
+```bash
+python -m src.cv.image_stitcher.full_stitcher --defished
+```
+
+```bash
+python -m src.cv.image_stitcher.point_picker --defished
+python -m src.cv.image_stitcher.stitcher
+```
 
 | Option | Effect |
 | --- | --- |
 | `--balance 0..1` | `0` (default) crops to valid pixels; higher keeps more view, with black edges |
 | `--fov DEGREES` | Skip calibration and guess from the diagonal field of view (approximate) |
+
+## Folders
+
+| Path | Contents |
+| --- | --- |
+| `photos/` | Your input images |
+| `defished/` | Corrected images from `de-fisher` |
+| `calib/` | Checkerboard photos |
+| `output/` | Final stitched images |
+| `points.json` | Matches written by `point_picker` |
 
 ## Files
 
@@ -101,6 +123,6 @@ Corrected PNG files are saved to `defished/`. They must have the same aspect rat
 
 ## Troubleshooting
 
-- **Old photos show up in a panorama:** `defished/` is not cleared between runs, so empty it before starting a new set.
+- **Old photos show up in a result:** `photos/` and `defished/` are not cleared between runs, so empty them before starting a new set.
 - **No overlap found:** check that the images share textured detail and differ only by a shift. Otherwise use `full_stitcher`.
 - **Panorama stitching fails:** take photos with more overlap (about 30 to 50%), rotating the camera from one spot.

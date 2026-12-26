@@ -8,12 +8,10 @@ warps, evens out exposure and blends. It does not need points.json.
     python -m src.cv.image_stitcher.full_stitcher --dir photos
 """
 
-import argparse
-
 from src.cv.utils import *
 
 ROOT = Path("src/cv/image_stitcher")
-OUTPUT_PATH = ROOT / "photos/full_stitched.png"
+OUTPUT_PATH = ROOT / "output/full_stitched.png"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 ERRORS = {
     cv.Stitcher_ERR_NEED_MORE_IMGS: "not enough matching images (need more overlap or texture)",
@@ -63,7 +61,7 @@ def main() -> None:
         p
         for p in folder.glob("*")
         if p.suffix.lower() in EXTENSIONS
-        and p.stem not in {"og", "stitched", "full_stitched"}
+        and p.stem.lower() not in {"og", "stitched", "full_stitched"}
     )
     if len(paths) < 2:
         raise SystemExit(f"Need at least 2 images in {folder}")
@@ -74,12 +72,17 @@ def main() -> None:
     if status != cv.Stitcher_OK:
         raise SystemExit(f"Stitching failed: {ERRORS.get(status, status)}")
 
-    used = len(stitcher.component())
-    if used < len(images):
-        print(f"Warning: only {used} of {len(images)} images could be joined")
+    used = {int(i) for i in np.ravel(stitcher.component())}
+    skipped = [p.name for i, p in enumerate(paths) if i not in used]
+    if skipped:
+        print(
+            f"Warning: only {len(used)} of {len(images)} images could be joined. "
+            f"Left out: {', '.join(skipped)}"
+        )
     if not args.no_crop:
         result = crop_black(result)
 
+    OUTPUT_PATH.parent.mkdir(exist_ok=True)
     cv.imwrite(str(OUTPUT_PATH), result)
     print(f"Saved {OUTPUT_PATH} ({result.shape[1]}x{result.shape[0]})")
 
