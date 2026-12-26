@@ -11,13 +11,13 @@ class Camera:
         keys = pg.key.get_pressed()
 
         if keys[pg.K_w] or keys[pg.K_UP]:
-            self.oy -= self.speed
-        if keys[pg.K_a] or keys[pg.K_LEFT]:
-            self.ox -= self.speed
-        if keys[pg.K_s] or keys[pg.K_DOWN]:
             self.oy += self.speed
-        if keys[pg.K_d] or keys[pg.K_RIGHT]:
+        if keys[pg.K_a] or keys[pg.K_LEFT]:
             self.ox += self.speed
+        if keys[pg.K_s] or keys[pg.K_DOWN]:
+            self.oy -= self.speed
+        if keys[pg.K_d] or keys[pg.K_RIGHT]:
+            self.ox -= self.speed
 
         if keys[pg.K_r]:
             self.ox = 0

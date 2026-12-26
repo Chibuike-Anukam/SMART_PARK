@@ -14,12 +14,5 @@ __pycache__/
 *.cache
 *.egg-info
 
-# Ignore local output images/labels/videos/etc
-*.png
-*.jpg
-*.json
-*.txt
-*.mp4
-
 # Ignore local YOLO models
 # *.pt

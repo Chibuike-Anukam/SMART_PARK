@@ -1,0 +1,7 @@
+# Ignore local output images/labels/videos/etc
+*.png
+*.jpg
+# *.svg
+*.json
+*.txt
+*.mp4
