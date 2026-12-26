@@ -5,7 +5,6 @@ Manual:     python -m src.cv.image_stitcher.point_picker --manual
 Pick files: add names, e.g. ... point_picker a.png b.png c.png
 """
 
-import argparse
 from itertools import combinations
 
 from src.cv.utils import *
@@ -14,7 +13,11 @@ from src.cv.image_stitcher.stitcher import estimate_shift
 IMAGE_PATH = Path("src/cv/image_stitcher")
 OUTPUT_PATH = IMAGE_PATH / "points.json"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
-IGNORE = {"og", "stitched"}  # reference and output images, never inputs
+IGNORE = {
+    "og",
+    "stitched",
+    "full_stitched",
+}  # reference and output images, never inputs
 
 DISPLAY_SCALE = 0.4
 MIN_MATCHES = 10  # agreeing matches needed to treat two images as overlapping

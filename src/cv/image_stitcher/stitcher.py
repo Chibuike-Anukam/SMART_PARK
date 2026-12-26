@@ -1,7 +1,5 @@
 """Stitch images by shifting them only (no rotation, scaling or warping)."""
 
-import argparse
-
 from src.cv.utils import *
 
 IMAGE_PATH = Path("src/cv/image_stitcher")
