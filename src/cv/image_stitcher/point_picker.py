@@ -10,7 +10,7 @@ from itertools import combinations
 from src.cv.utils import *
 from src.cv.image_stitcher.stitcher import estimate_shift
 
-IMAGE_PATH = Path("src/cv/image_stitcher")
+IMAGE_PATH = Path("src/cv/image_stitcher/photos")
 OUTPUT_PATH = IMAGE_PATH / "points.json"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 IGNORE = {

@@ -3,7 +3,8 @@
 OpenCV's Stitcher finds features, estimates the camera rotations (homographies),
 warps, evens out exposure and blends. It does not need points.json.
 
-    python -m src.cv.image_stitcher.full_stitcher # uses defished/
+    python -m src.cv.image_stitcher.full_stitcher # uses photos/
+    python -m src.cv.image_stitcher.full_stitcher --defished # uses defished/
     python -m src.cv.image_stitcher.full_stitcher --dir photos
 """
 
@@ -12,7 +13,7 @@ import argparse
 from src.cv.utils import *
 
 ROOT = Path("src/cv/image_stitcher")
-OUTPUT_PATH = ROOT / "full_stitched.png"
+OUTPUT_PATH = ROOT / "photos/full_stitched.png"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 ERRORS = {
     cv.Stitcher_ERR_NEED_MORE_IMGS: "not enough matching images (need more overlap or texture)",
@@ -42,14 +43,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument(
-        "--dir", default="defished", help="folder inside image_stitcher"
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
+        "--dir", dest="directory", default="photos", help="folder inside image_stitcher"
+    )
+    source.add_argument(
+        "--defished",
+        action="store_const",
+        const="defished",
+        dest="directory",
+        help="use the defished folder inside image_stitcher",
     )
     parser.add_argument("--no-crop", action="store_true")
     parser.add_argument("--no-show", action="store_true")
     args = parser.parse_args()
 
-    folder = ROOT / args.dir
+    folder = ROOT / args.directory
     paths = sorted(
         p
         for p in folder.glob("*")

@@ -3,8 +3,8 @@
 from src.cv.utils import *
 
 IMAGE_PATH = Path("src/cv/image_stitcher")
-POINTS_PATH = IMAGE_PATH / "points.json"
-OUTPUT_PATH = IMAGE_PATH / "stitched.png"
+POINTS_PATH = IMAGE_PATH / "photos/points.json"
+OUTPUT_PATH = IMAGE_PATH / "photos/stitched.png"
 
 
 def estimate_shift(pts_a, pts_b, tolerance: float = 3.0):
@@ -96,7 +96,7 @@ def main() -> None:
     data = json.loads(POINTS_PATH.read_text(encoding="utf-8"))
     images = {}
     for name in data["images"]:
-        images[name] = cv.imread(str(IMAGE_PATH / name))
+        images[name] = cv.imread(str(IMAGE_PATH / "photos" / name))
         if images[name] is None:
             raise FileNotFoundError(f"Could not load image: {IMAGE_PATH / name}")
 
