@@ -39,8 +39,9 @@ flowchart LR
   end
 
   subgraph backend [Backend]
-    GRAPH[Parking lot graph]
+    GRAPH[Parking lot graph & sim]
     ASTAR["A* pathfinding"]
+    DJIK["Dijikstra pathfinding"]
     API[REST / WebSocket API]
   end
 
@@ -55,6 +56,8 @@ flowchart LR
   YOLO --> MAP
   MAP --> GRAPH
   GRAPH --> ASTAR
+  GRAPH --> DJIK
+  DJIK --> API
   ASTAR --> API
   API --> UI
 ```
@@ -96,4 +99,4 @@ python -m pip install -r requirements.txt
 
 ### 5. Go to Computer Vision (CV) Setup
 
-[Computer Vision (CV)](https://github.com/Chibuike-Anukam/SMART_PARK/blob/david-main/src/cv/README.md)
+[Computer Vision (CV)](src/cv/README.md)
